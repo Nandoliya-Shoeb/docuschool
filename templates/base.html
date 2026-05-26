@@ -1,0 +1,195 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="gu" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>{% block title %}શાળા દસ્તાવેજ સ્વચાલન{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="{% static 'js/tailwind.min.js' %}"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'gujarati': ['Noto Sans Gujarati', 'sans-serif'],
+                        'sans': ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: { 50:'#eff6ff',100:'#dbeafe',200:'#bfdbfe',300:'#93c5fd',400:'#60a5fa',500:'#3b82f6',600:'#2563eb',700:'#1d4ed8',800:'#1e40af',900:'#1e3a8a' },
+                        surface: '#F1F5F9',
+                        dark: '#1E293B',
+                    },
+                    keyframes: {
+                        slideIn: { '0%': { opacity:'0', transform:'translateX(16px)' }, '100%': { opacity:'1', transform:'translateX(0)' } },
+                        fadeIn:  { '0%': { opacity:'0', transform:'translateY(8px)' },  '100%': { opacity:'1', transform:'translateY(0)' } },
+                    },
+                    animation: {
+                        slideIn: 'slideIn 0.3s ease-out',
+                        fadeIn:  'fadeIn 0.4s ease-out',
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="{% static 'css/main.css' %}?v=6">
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-surface font-sans text-dark min-h-screen flex">
+
+{% if user.is_authenticated %}
+<div id="sidebarOverlay" class="sidebar-overlay" aria-hidden="true"></div>
+<aside id="sidebar" class="app-sidebar w-64 max-w-[85vw] bg-dark text-white flex-shrink-0 flex flex-col min-h-screen transition-all duration-300 ease-in-out z-50 fixed left-0 top-0 h-full overflow-y-auto">
+    <div class="px-4 sm:px-6 py-4 border-b border-slate-700 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 bg-primary-500 rounded-xl flex items-center justify-center shadow-lg">
+                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+            </div>
+            <div class="min-w-0">
+                <p class="font-gujarati font-bold text-sm truncate">Class Room</p>
+                <p class="text-xs text-slate-400 truncate">Document System</p>
+            </div>
+        </div>
+        <button type="button" id="sidebarClose" class="sidebar-close-btn lg:hidden p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700" aria-label="મેનૂ બંધ">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+    </div>
+    <div class="px-4 py-3 border-b border-slate-700 bg-slate-800">
+        <div class="flex items-center gap-3">
+            <div class="w-8 h-8 bg-primary-600 rounded-full flex items-center justify-center text-sm font-bold">{{ user.first_name|first|upper|default:user.username|first|upper }}</div>
+            <div>
+                <p class="text-sm font-medium">{{ user.get_full_name|default:user.username }}</p>
+                <p class="text-xs text-slate-400">{% if user.is_staff %}Admin{% else %}Teacher{% endif %}</p>
+            </div>
+        </div>
+    </div>
+    <nav class="flex-1 px-3 py-4 space-y-1">
+        {% if user.is_staff %}
+        <a href="/admin-dashboard/" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:text-white hover:bg-primary-600 transition-all duration-200 {% if request.path == '/admin-dashboard/' %}bg-primary-600 text-white{% endif %}">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+            <span class="font-gujarati text-sm">એડમિન ડૅશ</span>
+        </a>
+        {% endif %}
+        <a href="/dashboard/" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:text-white hover:bg-primary-600 transition-all duration-200 {% if request.path == '/dashboard/' %}bg-primary-600 text-white{% endif %}">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+            <span class="font-gujarati text-sm">ડૅશબોર્ડ</span>
+        </a>
+        <a href="/students/" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:text-white hover:bg-primary-600 transition-all duration-200 {% if '/students/' in request.path %}bg-primary-600 text-white{% endif %}">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            <span class="font-gujarati text-sm">વિદ્યાર્થી</span>
+        </a>
+        <a href="/reports/builder/" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:text-white hover:bg-primary-600 transition-all duration-200 {% if '/reports/' in request.path %}bg-primary-600 text-white{% endif %}">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            <span class="font-gujarati text-sm">અહેવાલ</span>
+        </a>
+        <a href="/settings/" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:text-white hover:bg-primary-600 transition-all duration-200 {% if '/settings/' in request.path %}bg-primary-600 text-white{% endif %}">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            <span class="font-gujarati text-sm">સેટિંગ</span>
+        </a>
+    </nav>
+    <div class="px-3 py-4 border-t border-slate-700">
+        <a href="/accounts/logout/" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-900/20 transition-all duration-200">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+            <span class="font-gujarati text-sm">બહાર નીકળો</span>
+        </a>
+    </div>
+</aside>
+{% endif %}
+
+<div id="appMain" class="app-main flex-1 flex flex-col min-h-screen min-h-[100dvh] w-full transition-all duration-300">
+    {% if user.is_authenticated %}
+    <header class="app-header bg-white border-b border-slate-200 px-3 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-2 sticky top-0 z-30 shadow-sm">
+        <div class="flex items-center gap-2 sm:gap-4 min-w-0 flex-1">
+            <button type="button" id="sidebarToggle" onclick="toggleSidebar()" class="p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg hover:bg-slate-100 transition-colors flex-shrink-0" aria-label="મેનૂ">
+                <svg class="w-5 h-5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+            <h1 class="font-gujarati font-semibold text-dark text-base sm:text-lg truncate">{% block page_title %}{% endblock %}</h1>
+        </div>
+        <div class="flex items-center gap-1.5 sm:gap-3 flex-shrink-0">
+            <button type="button" onclick="openYearModal()" class="flex items-center gap-1 bg-primary-50 hover:bg-primary-100 active:scale-95 transition-all text-primary-700 rounded-lg px-2 sm:px-3 py-2 min-h-[44px] border border-primary-200 cursor-pointer" title="શૈક્ષણિક વર્ષ">
+                <svg class="w-4 h-4 text-primary-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                <span class="font-gujarati text-xs font-bold">{{ school_settings.academic_year }}</span>
+            </button>
+            <span class="hidden sm:inline font-gujarati text-sm text-slate-600 font-medium bg-slate-100 px-3 py-1.5 rounded-lg max-w-[120px] truncate">{{ user.get_full_name|default:user.username }}</span>
+        </div>
+    </header>
+    {% endif %}
+
+    {% if messages %}
+    <div id="messages-container" class="toast-container fixed z-50 space-y-2">
+        {% for message in messages %}
+        <div class="flex items-start gap-3 p-4 rounded-xl shadow-lg border animate-slideIn {% if message.tags == 'success' %}bg-green-50 border-green-200 text-green-800{% elif message.tags == 'error' %}bg-red-50 border-red-200 text-red-800{% else %}bg-blue-50 border-blue-200 text-blue-800{% endif %}">
+            <p class="font-gujarati text-sm font-medium flex-1">{{ message }}</p>
+            <button onclick="this.parentElement.remove()" class="text-slate-400 hover:text-slate-600">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <main class="app-content flex-1 p-3 sm:p-4 md:p-6 animate-fadeIn">{% block content %}{% endblock %}</main>
+
+    <footer class="app-footer bg-white border-t border-slate-200 px-3 sm:px-6 py-3 text-center">
+        <p class="font-gujarati text-xs text-slate-400">Class Room દસ્તાવેજ સ્વચાલન સિસ્ટમ &copy; 2026</p>
+    </footer>
+</div>
+
+<div id="loadingOverlay" class="hidden fixed inset-0 bg-dark/50 backdrop-blur-sm z-50 flex items-center justify-center">
+    <div class="bg-white rounded-2xl p-8 flex flex-col items-center gap-4 shadow-2xl">
+        <div class="w-12 h-12 border-4 border-primary-200 border-t-primary-600 rounded-full animate-spin"></div>
+        <p class="font-gujarati text-dark font-medium">અહેવાલ બનાવવામાં આવી રહ્યો છે...</p>
+    </div>
+</div>
+
+<!-- Academic Year Change Modal -->
+<div id="yearModal" class="hidden fixed inset-0 bg-dark/50 backdrop-blur-sm z-50 flex items-center justify-center animate-fadeIn">
+    <div class="bg-white rounded-2xl p-6 max-w-sm w-full mx-4 shadow-2xl border border-slate-200 animate-scaleIn">
+        <div class="flex items-center justify-between border-b pb-3 mb-4">
+            <h3 class="font-gujarati font-bold text-lg text-slate-800 flex items-center gap-2">
+                <svg class="w-5 h-5 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                શૈક્ષણિક વર્ષ બદલો
+            </h3>
+            <button onclick="closeYearModal()" class="text-slate-400 hover:text-slate-600 transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+        <form method="POST" action="{% url 'settings_app:update_academic_year' %}">
+            {% csrf_token %}
+            <div class="mb-4">
+                <label for="new_academic_year" class="block font-gujarati text-sm font-medium text-slate-600 mb-2">નવું શૈક્ષણિક વર્ષ લખો:</label>
+                <input type="text" id="new_academic_year" name="academic_year" class="form-input gu-input w-full" value="{{ academic_year }}" placeholder="આપમેળે: {{ academic_year }}" required>
+            </div>
+            <div class="flex justify-end gap-2 border-t pt-3">
+                <button type="button" onclick="closeYearModal()" class="btn btn-secondary font-gujarati text-xs">બંધ કરો</button>
+                <button type="submit" class="btn btn-primary font-gujarati text-xs">સાચવો</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openYearModal() {
+        document.getElementById('yearModal').classList.remove('hidden');
+        setTimeout(() => {
+            document.getElementById('new_academic_year').focus();
+        }, 100);
+    }
+    function closeYearModal() {
+        document.getElementById('yearModal').classList.add('hidden');
+    }
+    // Close modal when clicking outside
+    window.addEventListener('click', function(event) {
+        const modal = document.getElementById('yearModal');
+        if (event.target === modal) {
+            closeYearModal();
+        }
+    });
+</script>
+
+<script src="{% static 'js/main.js' %}?v=2"></script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block title %}Admin ડૅશબોર્ડ — શાળા સ્વચાલન{% endblock %}
+{% block page_title %}Admin ડૅશબોર્ડ{% endblock %}
+
+{% block content %}
+<div class="animate-fadeIn">
+    <div class="bg-gradient-to-r from-slate-700 to-slate-800 rounded-2xl p-6 mb-6 text-white shadow-lg">
+        <h2 class="font-gujarati text-2xl font-bold">Admin ડૅશ — {{ user.get_full_name|default:user.username }}</h2>
+        <p class="font-gujarati text-slate-300 text-sm mt-1">શાળા સ્વચાલન સિસ્ટમ — Superuser Panel</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="stat-card">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-blue-50 rounded-xl flex items-center justify-center">
+                    <svg class="w-6 h-6 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                </div>
+                <div>
+                    <p class="font-gujarati text-3xl font-bold text-dark">{{ total_students|default:'0' }}</p>
+                    <p class="font-gujarati text-sm text-slate-500">કુલ વિદ્યાર્થી</p>
+                </div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-green-50 rounded-xl flex items-center justify-center">
+                    <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                </div>
+                <div>
+                    <p class="font-gujarati text-3xl font-bold text-dark">{{ total_teachers|default:'0' }}</p>
+                    <p class="font-gujarati text-sm text-slate-500">કુલ શિક્ષક</p>
+                </div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-purple-50 rounded-xl flex items-center justify-center">
+                    <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                </div>
+                <div>
+                    <p class="font-gujarati text-3xl font-bold text-dark">{{ total_reports|default:'0' }}</p>
+                    <p class="font-gujarati text-sm text-slate-500">અહેવાલ</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card p-6 mt-6 border-t-4 border-t-blue-500">
+        <div class="flex justify-between items-center mb-6">
+            <h3 class="font-gujarati font-bold text-lg text-dark flex items-center gap-2">
+                <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                શિક્ષકોની યાદી
+            </h3>
+        </div>
+        
+        <div class="overflow-x-auto">
+            <table class="data-table w-full">
+                <thead>
+                    <tr>
+                        <th class="text-left font-gujarati text-sm text-slate-500 pb-3 border-b">યુઝરનેમ</th>
+                        <th class="text-left font-gujarati text-sm text-slate-500 pb-3 border-b">પૂરું નામ</th>
+                        <th class="text-center font-gujarati text-sm text-slate-500 pb-3 border-b">વિદ્યાર્થીઓ</th>
+                        <th class="text-center font-gujarati text-sm text-slate-500 pb-3 border-b">ટેમ્પ્લેટ્સ</th>
+                        <th class="text-right font-gujarati text-sm text-slate-500 pb-3 border-b">છેલ્લું લોગીન</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for t in teachers %}
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="py-3 font-medium text-slate-700">{{ t.username }}</td>
+                        <td class="py-3 font-gujarati text-slate-600">{{ t.first_name }} {{ t.last_name }}</td>
+                        <td class="py-3 text-center text-primary-600 font-medium">{{ t.students.count }}</td>
+                        <td class="py-3 text-center text-blue-600 font-medium">{{ t.report_templates.count }}</td>
+                        <td class="py-3 text-right text-slate-500 text-sm">{{ t.last_login|date:"d M, Y"|default:'-' }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="py-6 text-center text-slate-400 font-gujarati">કોઈ શિક્ષક નોંધાયેલ નથી.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

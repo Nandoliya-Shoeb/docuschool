@@ -1,0 +1,125 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>પ્રવેશ — શાળા સ્વચાલન</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="{% static 'js/tailwind.min.js' %}"></script>
+    <script>
+        tailwind.config = {
+            theme: { extend: { fontFamily: { 'gujarati': ['Noto Sans Gujarati','sans-serif'], 'sans': ['Inter','sans-serif'] } } }
+        }
+    </script>
+    <link rel="stylesheet" href="{% static 'css/main.css' %}?v=6">
+</head>
+<body class="login-bg">
+
+    <div class="login-orbs">
+        <div class="login-orb login-orb--1"></div>
+        <div class="login-orb login-orb--2"></div>
+        <div class="login-orb login-orb--3"></div>
+    </div>
+
+    <div class="login-content">
+
+        {# Logo Area #}
+        <div class="login-logo-area">
+            <div class="login-logo-icon">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                </svg>
+            </div>
+            <h1 class="login-title">શાળા દસ્તાવેજ સ્વચાલન</h1>
+            <p class="login-subtitle">System Login Portal · શૈક્ષણિક વર્ષ {{ academic_year }}</p>
+        </div>
+
+        {# Login Form Card #}
+        <div class="login-card">
+            <h2 class="login-card-heading">પ્રવેશ કરો</h2>
+            <p class="login-card-subtext">Admin & Teacher Portal</p>
+
+            {# Messages #}
+            {% if messages %}
+            <div class="mb-4 space-y-2">
+                {% for message in messages %}
+                <div class="login-alert
+                    {% if message.tags == 'error' %}login-alert--error
+                    {% elif message.tags == 'success' %}login-alert--success
+                    {% elif message.tags == 'warning' %}login-alert--error
+                    {% else %}login-alert--info{% endif %}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <form method="post" id="loginForm">
+                {% csrf_token %}
+
+                <div class="form-group login-field">
+                    <label for="id_username" class="login-label">યુઝરનેમ</label>
+                    <input
+                        type="text"
+                        id="id_username"
+                        name="username"
+                        class="login-input"
+                        placeholder="તમારું યુઝરનેમ"
+                        required
+                        autocomplete="username"
+                    >
+                </div>
+
+                <div class="form-group login-field">
+                    <label for="id_password" class="login-label">પાસવર્ડ</label>
+                    <div class="relative">
+                        <input
+                            type="password"
+                            id="id_password"
+                            name="password"
+                            class="login-input pr-12"
+                            placeholder="તમારો પાસવર્ડ"
+                            required
+                            autocomplete="current-password"
+                        >
+                        <button type="button" onclick="togglePassword()" class="login-eye-btn">
+                            <svg id="eyeIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" id="loginBtn" class="login-btn login-field mt-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
+                    <span>પ્રવેશ કરો</span>
+                </button>
+
+                <div class="mt-4 flex items-center justify-between login-links">
+                    <a href="{% url 'accounts:password_reset' %}" class="login-link">પાસવર્ડ ભૂલી ગયા?</a>
+                    <a href="{% url 'accounts:register' %}" class="login-link">નવું ખાતું બનાવો</a>
+                </div>
+            </form>
+        </div>
+
+        <p class="login-footer">
+            Class Room દસ્તાવેજ સ્વચાલન સિસ્ટમ &copy; 2026
+        </p>
+    </div>
+
+    <script>
+        function togglePassword() {
+            const input = document.getElementById('id_password');
+            input.type = input.type === 'password' ? 'text' : 'password';
+        }
+        document.getElementById('loginForm').addEventListener('submit', function() {
+            const btn = document.getElementById('loginBtn');
+            btn.innerHTML = '<div class="login-spinner"></div> <span class="font-gujarati ml-2">રાહ જુઓ...</span>';
+            btn.disabled = true;
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+{% block page_title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+{% url 'students:delete_all' as delete_all_url %}
+{# Hidden CSRF token for JS-based POST delete #}
+<form id="csrf-form" style="display:none;">{% csrf_token %}</form>
+<div class="card p-4 sm:p-6">
+    <div class="mobile-stack mobile-stack-md-row mb-6">
+        <form method="get" class="flex w-full md:max-w-xs">
+            <input type="text" name="q" value="{{ query }}" placeholder="નામ, રોલ નં, ગામથી શોધો..." class="form-input gu-input rounded-r-none flex-1 min-w-0">
+            <button type="submit" class="btn btn-primary rounded-l-none flex-shrink-0 min-w-[48px]" aria-label="શોધો">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            </button>
+        </form>
+        
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3 w-full md:w-auto">
+            <span class="font-gujarati text-sm text-slate-500 text-center sm:text-left">
+                કુલ <strong class="text-dark">{{ total_count }}</strong> વિદ્યાર્થી
+            </span>
+            <div class="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+                <a href="{% url 'students:import' %}" class="btn btn-success w-full md:w-auto flex items-center justify-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    <span class="font-gujarati text-sm whitespace-nowrap">Excel થી ઉમેરો</span>
+                </a>
+                <a href="{% url 'students:add' %}" class="btn btn-primary w-full md:w-auto flex items-center justify-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                    <span class="font-gujarati text-sm whitespace-nowrap">વિદ્યાર્થી ઉમેરો</span>
+                </a>
+                {% if total_count > 0 %}
+                <button type="button"
+                    onclick="confirmDelete('{{ delete_all_url }}', 'શું બધા {{ total_count }} વિદ્યાર્થી કાઢી નાખવા છે? આ પાછું લાવી શકાશે નહીં.')"
+                    class="btn btn-danger w-full md:w-auto flex items-center justify-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                    <span class="font-gujarati text-sm whitespace-nowrap">બધા કાઢો</span>
+                </button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="student-mobile-list">
+        {% for student in students %}
+        <article class="student-card">
+            <div class="student-card-row">
+                <span class="label font-semibold text-dark">{{ student.name }}</span>
+                <span class="text-slate-500">#{{ student.roll_no }}</span>
+            </div>
+            <div class="student-card-row">
+                <span class="label">{{ school_settings.gr_no_label }}</span>
+                <span>{{ student.gr_no|default:'-' }}</span>
+            </div>
+            <div class="student-card-row">
+                <span class="label">{{ school_settings.village_label }}</span>
+                <span>{{ student.village|default:'-' }}</span>
+            </div>
+            <div class="student-card-row">
+                <span class="label">{{ school_settings.mobile_label }}</span>
+                <span>{{ student.mobile|default:'-' }}</span>
+            </div>
+            <div class="student-card-actions">
+                <a href="{% url 'students:edit' student.pk %}" class="btn btn-primary text-sm justify-center">સુધારો</a>
+                <button type="button" onclick="confirmDelete(`{% url 'students:delete' student.pk %}`)" class="btn btn-danger text-sm justify-center">કાઢો</button>
+            </div>
+        </article>
+        {% empty %}
+        <p class="font-gujarati text-center py-8 text-slate-500">કોઈ વિદ્યાર્થી મળ્યા નહીં.</p>
+        {% endfor %}
+    </div>
+
+    <div class="student-desktop-table overflow-x-auto -mx-1 px-1">
+        <table class="data-table min-w-[640px]">
+            <thead>
+                <tr>
+                    <th>{{ school_settings.roll_no_label }}</th>
+                    <th>{{ school_settings.gr_no_label }}</th>
+                    <th>{{ school_settings.name_label }}</th>
+                    <th>{{ school_settings.village_label }}</th>
+                    <th>{{ school_settings.mobile_label }}</th>
+                    <th>ક્રિયા</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in students %}
+                <tr>
+                    <td class="gu">{{ student.roll_no }}</td>
+                    <td class="gu">{{ student.gr_no|default:'-' }}</td>
+                    <td class="gu font-medium">{{ student.name }}</td>
+                    <td class="gu">{{ student.village|default:'-' }}</td>
+                    <td class="gu">{{ student.mobile|default:'-' }}</td>
+                    <td>
+                        <div class="flex items-center gap-2">
+                            <a href="{% url 'students:edit' student.pk %}" class="text-blue-500 hover:text-blue-700 bg-blue-50 p-1.5 rounded-lg transition-colors" title="સુધારો">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                            </a>
+                            <button onclick="confirmDelete(`{% url 'students:delete' student.pk %}`)" class="text-red-500 hover:text-red-700 bg-red-50 p-1.5 rounded-lg transition-colors" title="કાઢો">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center py-8 text-slate-500 gu">કોઈ વિદ્યાર્થી મળ્યા નહીં.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination Controls -->
+    {% if page_obj.paginator.num_pages > 1 %}
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 mt-6 pt-4 border-t border-slate-100">
+        <p class="font-gujarati text-sm text-slate-500">
+            પેજ <strong class="text-dark">{{ page_obj.number }}</strong>
+            માંથી <strong class="text-dark">{{ page_obj.paginator.num_pages }}</strong>
+            &nbsp;&bull;&nbsp;
+            કુલ <strong class="text-dark">{{ total_count }}</strong> વિદ્યાર્થી
+        </p>
+        
+        <div class="flex items-center gap-1">
+            {% if page_obj.has_previous %}
+            <a href="?page=1{% if query %}&q={{ query }}{% endif %}" 
+               class="w-9 h-9 flex items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-primary-50 hover:border-primary-200 hover:text-primary-600 transition-all" title="પહેલું પેજ">
+               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7"/></svg>
+            </a>
+            <a href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}" 
+               class="w-9 h-9 flex items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-primary-50 hover:border-primary-200 hover:text-primary-600 transition-all" title="આગળું પેજ">
+               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+            </a>
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+                {% if num == page_obj.number %}
+                <span class="w-9 h-9 flex items-center justify-center rounded-lg bg-primary-600 text-white font-medium text-sm shadow-sm">
+                    {{ num }}
+                </span>
+                {% elif num >= page_obj.number|add:"-2" and num <= page_obj.number|add:"2" %}
+                <a href="?page={{ num }}{% if query %}&q={{ query }}{% endif %}" 
+                   class="w-9 h-9 flex items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-primary-50 hover:border-primary-200 hover:text-primary-600 transition-all text-sm">
+                    {{ num }}
+                </a>
+                {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}" 
+               class="w-9 h-9 flex items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-primary-50 hover:border-primary-200 hover:text-primary-600 transition-all" title="પાડા પેજ">
+               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </a>
+            <a href="?page={{ page_obj.paginator.num_pages }}{% if query %}&q={{ query }}{% endif %}" 
+               class="w-9 h-9 flex items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-primary-50 hover:border-primary-200 hover:text-primary-600 transition-all" title="છેલ્લું પેજ">
+               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7M5 5l7 7-7 7"/></svg>
+            </a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

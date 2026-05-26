@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block page_title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto animate-fadeIn">
+    
+    <div class="card p-4 sm:p-8 text-center relative overflow-hidden group mb-6">
+        <!-- Decorative Background -->
+        <div class="absolute -top-12 -right-12 w-32 h-32 bg-primary-100 rounded-full blur-2xl opacity-50 group-hover:scale-110 transition-transform duration-700"></div>
+        <div class="absolute -bottom-12 -left-12 w-32 h-32 bg-blue-100 rounded-full blur-2xl opacity-50 group-hover:scale-110 transition-transform duration-700"></div>
+        
+        <div class="relative z-10">
+            <div class="w-16 h-16 bg-gradient-to-br from-primary-100 to-primary-50 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-sm border border-primary-100">
+                <svg class="w-8 h-8 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                </svg>
+            </div>
+            
+            <h2 class="text-2xl font-gujarati font-bold text-dark mb-2">એક્સેલ (Excel) દ્વારા ઉમેરો</h2>
+            <p class="text-slate-500 font-gujarati text-sm mb-8 max-w-lg mx-auto">
+                નવી ફાઈલ અપલોડ કરશો તો <strong>પાછલી યાદી ખાલી</strong> થઈને ફાઈલનો નવો ડેટા આવશે (ઓવરરાઇટ). માત્ર નામ ભરેલી પંક્તિઓ અને મેચ થતી કૉલમો જ સેવ થશે.
+            </p>
+            
+            <form method="post" enctype="multipart/form-data" class="space-y-6">
+                {% csrf_token %}
+                
+                <div class="flex items-center justify-center w-full">
+                    <label for="dropzone-file" class="flex flex-col items-center justify-center w-full h-40 border-2 border-slate-200 border-dashed rounded-xl cursor-pointer bg-slate-50 hover:bg-slate-100 hover:border-primary-300 transition-all group-hover:border-primary-200 relative overflow-hidden">
+                        <div class="flex flex-col items-center justify-center pt-5 pb-6">
+                            <svg class="w-8 h-8 mb-3 text-slate-400 group-hover:text-primary-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                            <p class="mb-2 text-sm text-slate-500 font-gujarati"><span class="font-semibold text-primary-600">અહીં ક્લિક કરો</span> અથવા ફાઈલ ડ્રેગ કરો</p>
+                            <p class="text-xs text-slate-400 font-gujarati">.XLSX, .DOCX, અથવા .PDF ફાઈલ માન્ય છે</p>
+                        </div>
+                        <input id="dropzone-file" name="excel_file" type="file" class="hidden" accept=".xlsx,.docx,.pdf" onchange="updateFileName(this)" />
+                    </label>
+                </div>
+                
+                <p id="file-name-display" class="font-gujarati text-sm text-primary-600 font-semibold hidden"></p>
+
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4 border-t border-slate-100">
+                    <a href="{% url 'students:list' %}" class="btn btn-outline w-full sm:w-auto">
+                        <span class="font-gujarati">રદ કરો</span>
+                    </a>
+                    <button type="submit" class="btn btn-primary w-full sm:w-auto shadow-md shadow-primary-500/20">
+                        <span class="font-gujarati">અપલોડ કરો</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <div class="bg-blue-50 rounded-xl p-5 border border-blue-100 flex items-start gap-4">
+        <div class="p-2 bg-white rounded-lg shadow-sm">
+            <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        </div>
+        <div>
+            <h4 class="font-gujarati font-bold text-blue-900 mb-1">મદદની જરૂર છે?</h4>
+            <p class="font-gujarati text-sm text-blue-700 mb-3">
+                યોગ્ય ફોર્મેટ જાણવા માટે અમારું સેમ્પલ ટેમ્પ્લેટ ડાઉનલોડ કરો. માત્ર તેમાં જ ડેટા ભરીને અપલોડ કરશો તો કોઈ ભૂલ નહિ આવે.
+            </p>
+            <a href="{% url 'students:import_template' %}" class="inline-flex items-center gap-2 text-sm font-gujarati font-bold text-blue-600 hover:text-blue-800 transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                સેમ્પલ ટેમ્પ્લેટ ડાઉનલોડ કરો
+            </a>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function updateFileName(input) {
+    const display = document.getElementById('file-name-display');
+    if (input.files && input.files.length > 0) {
+        display.textContent = "પસંદ કરેલ ફાઈલ: " + input.files[0].name;
+        display.classList.remove('hidden');
+    } else {
+        display.classList.add('hidden');
+    }
+}
+</script>
+{% endblock %}

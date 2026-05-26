@@ -1,0 +1,180 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>નોંધણી — શાળા સ્વચાલન</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="{% static 'js/tailwind.min.js' %}"></script>
+    <script>
+        tailwind.config = {
+            theme: { extend: { fontFamily: { 'gujarati': ['Noto Sans Gujarati','sans-serif'], 'sans': ['Inter','sans-serif'] } } }
+        }
+    </script>
+    <link rel="stylesheet" href="{% static 'css/main.css' %}?v=6">
+</head>
+<body class="login-bg">
+
+    <div class="login-orbs">
+        <div class="login-orb login-orb--1"></div>
+        <div class="login-orb login-orb--2"></div>
+        <div class="login-orb login-orb--3"></div>
+    </div>
+
+    <div class="login-content" style="max-width: 480px;">
+
+        {# Logo Area #}
+        <div class="login-logo-area">
+            <div class="login-logo-icon">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0H9m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
+                </svg>
+            </div>
+            <h1 class="login-title">શાળા દસ્તાવેજ સ્વચાલન</h1>
+            <p class="login-subtitle">Teacher Registration · શૈક્ષણિક વર્ષ {{ academic_year }}</p>
+        </div>
+
+        {# Registration Form Card #}
+        <div class="login-card">
+            <h2 class="login-card-heading">નવું ખાતું બનાવો</h2>
+            <p class="login-card-subtext">વિગતો ભરો — OTP તમારા ઈમેલ પર મોકલાશે (ફક્ત ચકાસાયેલ ઈમેલથી નોંધણી)</p>
+
+            {% if messages %}
+            <div class="mb-4 space-y-2">
+                {% for message in messages %}
+                <div class="login-alert
+                    {% if message.tags == 'error' %}login-alert--error
+                    {% elif message.tags == 'success' %}login-alert--success
+                    {% else %}login-alert--info{% endif %}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% if form.errors %}
+            <div class="login-alert login-alert--error mb-4">
+                {% for field in form %}
+                    {% for error in field.errors %}
+                        <p>{{ field.label }}: {{ error }}</p>
+                    {% endfor %}
+                {% endfor %}
+                {% for error in form.non_field_errors %}
+                    <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <form method="post" id="registerForm">
+                {% csrf_token %}
+
+                <div class="form-group login-field" style="animation-delay: 0.15s">
+                    <label for="id_username" class="login-label">યુઝરનેમ</label>
+                    <input
+                        type="text"
+                        id="id_username"
+                        name="username"
+                        class="login-input"
+                        placeholder="માત્ર a-z (દા.ત. rahul)"
+                        pattern="[a-z]+"
+                        minlength="3"
+                        maxlength="150"
+                        autocapitalize="off"
+                        spellcheck="false"
+                        required
+                        autocomplete="username"
+                    >
+                </div>
+
+                <div class="form-group login-field" style="animation-delay: 0.25s">
+                    <label for="id_email" class="login-label">ઈમેલ</label>
+                    <input
+                        type="email"
+                        id="id_email"
+                        name="email"
+                        class="login-input"
+                        placeholder="તમારો ઈમેલ"
+                        required
+                        autocomplete="email"
+                    >
+                </div>
+
+                <div class="form-group login-field" style="animation-delay: 0.35s">
+                    <label for="id_password1" class="login-label">પાસવર્ડ</label>
+                    <div class="relative">
+                        <input
+                            type="password"
+                            id="id_password1"
+                            name="password1"
+                            class="login-input pr-12"
+                            placeholder="ઓછામાં ઓછા 8 અક્ષર"
+                            required
+                            autocomplete="new-password"
+                        >
+                        <button type="button" onclick="togglePassword(1)" class="login-eye-btn">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-group login-field" style="animation-delay: 0.45s">
+                    <label for="id_password2" class="login-label">પાસવર્ડ ફરીથી દાખલ કરો</label>
+                    <div class="relative">
+                        <input
+                            type="password"
+                            id="id_password2"
+                            name="password2"
+                            class="login-input pr-12"
+                            placeholder="પાસવર્ડ પુષ્ટિ કરો"
+                            required
+                            autocomplete="new-password"
+                        >
+                        <button type="button" onclick="togglePassword(2)" class="login-eye-btn">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" id="registerBtn" class="login-btn mt-2" style="animation-delay: 0.55s">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
+                    <span>Sign up</span>
+                </button>
+
+                <div class="mt-6 text-center login-links" style="animation-delay: 0.65s">
+                    <p class="text-sm text-slate-500 font-gujarati">
+                        પહેલાથી ખાતું છે?
+                        <a href="{% url 'accounts:login' %}" class="login-link font-semibold ml-1">લૉગ ઇન કરો</a>
+                    </p>
+                </div>
+            </form>
+        </div>
+
+        <p class="login-footer">
+            Class Room દસ્તાવેજ સ્વચાલન સિસ્ટમ &copy; 2026
+        </p>
+    </div>
+
+    <script>
+        function togglePassword(num) {
+            const input = document.getElementById(`id_password${num}`);
+            input.type = input.type === 'password' ? 'text' : 'password';
+        }
+        document.getElementById('id_username').addEventListener('input', function() {
+            this.value = this.value.toLowerCase().replace(/[^a-z]/g, '');
+        });
+        document.getElementById('registerForm').addEventListener('submit', function() {
+            const btn = document.getElementById('registerBtn');
+            btn.innerHTML = '<div class="login-spinner"></div> <span class="font-gujarati ml-2">રાહ જુઓ...</span>';
+            btn.disabled = true;
+        });
+    </script>
+</body>
+</html>

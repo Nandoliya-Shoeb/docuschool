@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+{% load reports_extras %}
+{% block page_title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-4 gap-6 animate-fadeIn">
+    
+    <!-- Left Panel: Saved Templates -->
+    <div class="lg:col-span-1">
+        <div class="card p-4 sm:p-5 lg:sticky lg:top-24">
+            <h3 class="font-gujarati font-bold text-dark mb-4 border-b pb-2 flex items-center gap-2">
+                <svg class="w-5 h-5 text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+                {{ ui.load_template }}
+            </h3>
+            
+            <div class="space-y-2 max-h-[60vh] overflow-y-auto pr-2 custom-scrollbar">
+                {% for t in templates %}
+                <div class="flex items-center justify-between group bg-slate-50 p-3 rounded-lg border border-transparent hover:border-primary-200 hover:bg-white transition-all">
+                    <a href="?load={{ t.id }}" class="flex-1 font-gujarati text-sm text-slate-700 hover:text-primary-600 truncate">
+                        {{ t.name }}
+                    </a>
+                    <button onclick="confirmDelete(`{% url 'templates_engine:delete' t.id %}`)" class="opacity-0 group-hover:opacity-100 p-1 text-red-400 hover:text-red-600 transition-all">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                    </button>
+                </div>
+                {% empty %}
+                <p class="font-gujarati text-xs text-slate-400 text-center py-4">કોઈ ટેમ્પ્લેટ મળ્યા નહીં.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Panel: Builder -->
+    <div class="lg:col-span-3">
+        <form method="post" id="reportBuilderForm">
+            {% csrf_token %}
+            <input type="hidden" name="column_order" id="columnOrderInput" value="[]">
+
+            <div class="card p-6 mb-6">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h3 class="font-gujarati font-bold text-lg text-dark">{{ ui.select_columns }}</h3>
+                        <p class="font-gujarati text-xs text-slate-500">કૉલમ પસંદ કરો અને તેમને ક્રમમાં ગોઠવવા માટે ડ્રેગ કરો.</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <label class="font-gujarati text-sm text-slate-600 flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" id="selectAllCols" class="w-4 h-4 text-primary-600 rounded">
+                            {{ ui.select_all }}
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Column Grid with Drag & Drop -->
+                {% if loaded_template %}{{ loaded_template.column_order|json_script:"loaded-column-order" }}{% endif %}
+                <div id="columnSortContainer" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                    {% for field in all_columns %}
+                    {% with label=labels|dict_key:field %}
+                    <div class="col-checkbox flex items-center gap-3 p-3 bg-white border border-slate-200 rounded-lg cursor-move hover:bg-slate-50 transition-all" 
+                         draggable="true" 
+                         data-field="{{ field }}">
+                        <input type="checkbox" name="columns" value="{{ field }}" 
+                               class="w-4 h-4 text-primary-600 rounded col-cb-item"
+                               {% if loaded_template and field in loaded_template.selected_columns %}checked{% endif %}>
+                        <span class="font-gujarati text-sm text-slate-700 truncate">{{ label }}</span>
+                        <svg class="ml-auto w-4 h-4 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8h16M4 16h16"/></svg>
+                    </div>
+                    {% endwith %}
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Page Orientation & Template Saving -->
+            <div class="card p-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div>
+                        <label class="form-label">પેજ ઓરિએન્ટેશન</label>
+                        <select name="orientation" class="form-input gu-input">
+                            <option value="auto" {% if not loaded_template or loaded_template.orientation == 'auto' %}selected{% endif %}>ઓટો (કૉલમ મુજબ)</option>
+                            <option value="portrait" {% if loaded_template and loaded_template.orientation == 'portrait' %}selected{% endif %}>પોર્ટ્રેટ (ઊભું પેજ)</option>
+                            <option value="landscape" {% if loaded_template and loaded_template.orientation == 'landscape' %}selected{% endif %}>લેન્ડસ્કેપ (આડું પેજ)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label">ટેમ્પ્લેટનું નામ</label>
+                        <input type="text" name="template_name" class="form-input gu-input" 
+                               placeholder="દા.ત. હાજરી પત્રક, માર્કશીટ" value="{{ loaded_template.name|default:'' }}">
+                    </div>
+                </div>
+
+                <div class="report-actions justify-stretch sm:justify-end pt-4 border-t">
+                    <button type="submit" name="save_template" class="btn btn-secondary flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+                        <span class="font-gujarati">{{ ui.save_template }}</span>
+                    </button>
+                    
+                    <button type="submit" name="generate_excel" value="1" class="btn btn-success flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        <span class="font-gujarati">{{ ui.download_excel }}</span>
+                    </button>
+                    
+                    <button type="submit" name="generate_pdf" value="1" class="btn btn-primary flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        <span class="font-gujarati">{{ ui.generate_report }} (PDF)</span>
+                    </button>
+                    
+                    <button type="submit" name="generate_word" value="1" class="btn btn-secondary flex items-center gap-2 border-blue-200 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-300">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        <span class="font-gujarati">{{ ui.download_word }}</span>
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize Drag & Drop
+        initDragSort('columnSortContainer');
+        
+        // Initial order capture
+        updateColumnOrder();
+        
+        // Select All columns
+        const selectAllBtn = document.getElementById('selectAllCols');
+        if (selectAllBtn) {
+            selectAllBtn.addEventListener('change', function() {
+                toggleSelectAll('selectAllCols', 'col-cb-item');
+            });
+        }
+
+        // Apply saved template column order
+        const orderEl = document.getElementById('loaded-column-order');
+        const container = document.getElementById('columnSortContainer');
+        if (orderEl && container) {
+            try {
+                const order = JSON.parse(orderEl.textContent);
+                const items = Array.from(container.children);
+                order.forEach(field => {
+                    const item = items.find(i => i.dataset.field === field);
+                    if (item) container.appendChild(item);
+                });
+                updateColumnOrder();
+            } catch (e) {
+                console.error('Error parsing template order', e);
+            }
+        }
+
+        // Always sync drag order before save / PDF / Excel / Word
+        const form = document.getElementById('reportBuilderForm');
+        if (form) {
+            form.addEventListener('submit', function () {
+                updateColumnOrder();
+            });
+        }
+    });
+</script>
+{% endblock %}

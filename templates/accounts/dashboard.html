@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block title %}ડૅશબોર્ડ — શાળા સ્વચાલન{% endblock %}
+{% block page_title %}ડૅશબોર્ડ{% endblock %}
+
+{% block content %}
+<div class="animate-fadeIn">
+
+    {# Welcome Banner #}
+    <div class="bg-gradient-to-r from-primary-600 to-primary-700 rounded-xl sm:rounded-2xl p-4 sm:p-6 mb-6 text-white shadow-lg">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="min-w-0">
+                <h2 class="font-gujarati text-xl sm:text-2xl font-bold mb-1 truncate">સ્વાગત છે, {{ user.get_full_name|default:user.username }}!</h2>
+                <p class="font-gujarati text-primary-100 text-sm">આજે કઈ યાદી બનાવવી છે?</p>
+            </div>
+            <button type="button" onclick="openYearModal()" class="flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 active:scale-95 transition-all backdrop-blur-sm rounded-xl px-4 py-3 min-h-[44px] border border-white/20 cursor-pointer w-full sm:w-auto flex-shrink-0" title="શૈક્ષણિક વર્ષ">
+                <svg class="w-5 h-5 text-primary-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                <span class="font-gujarati text-sm font-semibold text-white">{{ school_settings.academic_year }}</span>
+            </button>
+        </div>
+    </div>
+
+    {# Quick Action Cards #}
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+        <a href="/students/add/" class="card p-5 flex items-center gap-4 hover:border-primary-400 border border-transparent">
+            <div class="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center flex-shrink-0">
+                <svg class="w-6 h-6 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            </div>
+            <div>
+                <p class="font-gujarati font-semibold text-dark">વિદ્યાર્થી ઉમેરો</p>
+                <p class="font-gujarati text-xs text-slate-500 mt-0.5">નવો વિદ્યાર્થી નોંધો</p>
+            </div>
+        </a>
+        <a href="/reports/builder/" class="card p-5 flex items-center gap-4 hover:border-green-400 border border-transparent">
+            <div class="w-12 h-12 bg-green-50 rounded-xl flex items-center justify-center flex-shrink-0">
+                <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            </div>
+            <div>
+                <p class="font-gujarati font-semibold text-dark">અહેવાલ બનાવો</p>
+                <p class="font-gujarati text-xs text-slate-500 mt-0.5">PDF / Excel / Word</p>
+            </div>
+        </a>
+        <a href="/students/" class="card p-5 flex items-center gap-4 hover:border-purple-400 border border-transparent">
+            <div class="w-12 h-12 bg-purple-50 rounded-xl flex items-center justify-center flex-shrink-0">
+                <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            </div>
+            <div>
+                <p class="font-gujarati font-semibold text-dark">વિદ્યાર્થી યાદી</p>
+                <p class="font-gujarati text-xs text-slate-500 mt-0.5">બધા વિદ્યાર્થી જુઓ</p>
+            </div>
+        </a>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+        <!-- Saved Templates -->
+        <div class="card p-6 border-t-4 border-t-primary-500">
+            <h3 class="font-gujarati font-bold text-lg text-dark mb-4 border-b pb-2 flex items-center gap-2">
+                <svg class="w-5 h-5 text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+                તાજેતરના ટેમ્પ્લેટ્સ (Quick Generate)
+            </h3>
+            <div class="space-y-3">
+                {% for t in templates %}
+                <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg border border-slate-100 hover:border-primary-200 hover:shadow-sm transition-all group">
+                    <span class="font-gujarati text-slate-700 font-medium truncate flex-1">{{ t.name }}</span>
+                    <div class="flex items-center gap-1 opacity-80 group-hover:opacity-100 transition-opacity">
+                        <a href="{% url 'reports:builder' %}?load={{ t.id }}&generate=pdf" download="report.pdf" class="text-[11px] bg-primary-50 text-primary-600 px-2.5 py-1.5 rounded hover:bg-primary-600 hover:text-white font-medium transition-colors" onclick="showLoading(); setTimeout(hideLoading, 5000);" title="PDF ડાઉનલોડ">PDF</a>
+                        <a href="{% url 'reports:builder' %}?load={{ t.id }}&generate=excel" download="report.xlsx" class="text-[11px] bg-green-50 text-green-600 px-2.5 py-1.5 rounded hover:bg-green-600 hover:text-white font-medium transition-colors" onclick="showLoading(); setTimeout(hideLoading, 5000);" title="Excel ડાઉનલોડ">Excel</a>
+                        <a href="{% url 'reports:builder' %}?load={{ t.id }}&generate=word" download="report.docx" class="text-[11px] bg-blue-50 text-blue-600 px-2.5 py-1.5 rounded hover:bg-blue-600 hover:text-white font-medium transition-colors border border-blue-100" onclick="showLoading(); setTimeout(hideLoading, 5000);" title="Word ડાઉનલોડ">Word</a>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="text-center py-6">
+                    <p class="font-gujarati text-sm text-slate-400">કોઈ ટેમ્પ્લેટ સાચવેલ નથી.</p>
+                    <a href="/reports/builder/" class="text-xs text-primary-500 hover:underline font-gujarati mt-1 inline-block">અહેવાલ બનાવો</a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Recent Students -->
+        <div class="card p-6 border-t-4 border-t-purple-500">
+            <h3 class="font-gujarati font-bold text-lg text-dark mb-4 border-b pb-2 flex items-center gap-2">
+                <svg class="w-5 h-5 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                તાજેતરના વિદ્યાર્થીઓ
+            </h3>
+            <div class="space-y-3">
+                {% for student in recent_students %}
+                <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg border border-slate-100 hover:border-purple-200 transition-colors">
+                    <div>
+                        <p class="font-gujarati text-slate-800 font-medium leading-tight">{{ student.name }}</p>
+                        <p class="font-gujarati text-[11px] text-slate-500 mt-1">રોલ નં: {{ student.roll_no }} &bull; ગામ: {{ student.village|default:'-' }}</p>
+                    </div>
+                    <a href="{% url 'students:edit' student.pk %}" class="w-8 h-8 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-400 hover:text-primary-500 hover:border-primary-200 transition-colors">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                    </a>
+                </div>
+                {% empty %}
+                <div class="text-center py-6">
+                    <p class="font-gujarati text-sm text-slate-400">કોઈ વિદ્યાર્થી નોંધાયેલ નથી.</p>
+                    <a href="/students/add/" class="text-xs text-primary-500 hover:underline font-gujarati mt-1 inline-block">વિદ્યાર્થી ઉમેરો</a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

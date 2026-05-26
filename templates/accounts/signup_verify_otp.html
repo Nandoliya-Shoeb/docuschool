@@ -1,0 +1,90 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ઈમેલ OTP — શાળા સ્વચાલન</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="{% static 'js/tailwind.min.js' %}"></script>
+    <link rel="stylesheet" href="{% static 'css/main.css' %}?v=6">
+</head>
+<body class="login-bg">
+
+    <div class="login-orbs">
+        <div class="login-orb login-orb--1"></div>
+        <div class="login-orb login-orb--2"></div>
+        <div class="login-orb login-orb--3"></div>
+    </div>
+
+    <div class="login-content" style="max-width: 480px;">
+        <div class="login-logo-area">
+            <div class="login-logo-icon">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                </svg>
+            </div>
+            <h1 class="login-title">ઈમેલ ચકાસણી</h1>
+            <p class="login-subtitle">OTP દાખલ કરો · શૈક્ષણિક વર્ષ {{ academic_year }}</p>
+        </div>
+
+        <div class="login-card">
+            <p class="font-gujarati text-sm text-slate-600 mb-4 text-center">
+                OTP મોકલ્યો: <strong>{{ masked_email }}</strong><br>
+                (ફક્ત 10 મિનિટ માટે માન્ય)
+            </p>
+
+            {% if messages %}
+            <div class="mb-4 space-y-2">
+                {% for message in messages %}
+                <div class="login-alert
+                    {% if message.tags == 'error' %}login-alert--error
+                    {% elif message.tags == 'success' %}login-alert--success
+                    {% else %}login-alert--info{% endif %}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% if form.errors %}
+            <div class="login-alert login-alert--error mb-4">
+                {% for error in form.otp.errors %}
+                    <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <form method="post" class="mb-4">
+                {% csrf_token %}
+                <div class="form-group login-field">
+                    <label for="id_otp" class="login-label">6 અંકનો OTP</label>
+                    <input type="text" name="otp" id="id_otp" class="login-input text-center text-xl tracking-[0.4em]"
+                        maxlength="6" pattern="[0-9]{6}" inputmode="numeric" autocomplete="one-time-code" required
+                        placeholder="000000">
+                </div>
+                <button type="submit" class="login-btn w-full mt-2">
+                    <span class="font-gujarati">ચકાસો અને નોંધણી પૂર્ણ કરો</span>
+                </button>
+            </form>
+
+            <form method="post" class="text-center">
+                {% csrf_token %}
+                {% if otp_sends_left > 0 %}
+                <button type="submit" name="resend_otp" value="1"
+                    class="font-gujarati text-sm text-blue-600 hover:text-blue-800">
+                    OTP ફરી મોકલો (બાકી {{ otp_sends_left }}/{{ max_otp_sends }})
+                </button>
+                {% else %}
+                <p class="font-gujarati text-sm text-red-600">OTP મર્યાદા પૂરી. નીચેથી નોંધણી ફરી શરૂ કરો.</p>
+                {% endif %}
+            </form>
+
+            <div class="mt-6 text-center login-links">
+                <a href="{% url 'accounts:register' %}" class="login-link font-gujarati text-sm">← નોંધણી પેજ પર પાછા</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

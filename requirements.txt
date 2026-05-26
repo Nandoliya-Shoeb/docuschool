@@ -1,0 +1,14 @@
+# s:\school\requirements.txt
+# School Document Automation System — Dependencies
+# Install: pip install -r requirements.txt
+
+Django>=5.2
+reportlab>=4.0
+openpyxl>=3.1
+python-docx>=1.0
+Pillow>=10.0
+python-dotenv>=1.0
+whitenoise>=6.6
+gunicorn>=22.0
+pdfplumber>=0.10.0
+
